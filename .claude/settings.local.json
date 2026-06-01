@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ip addr *)",
+      "Bash(docker network *)",
+      "Bash(systemctl status *)",
+      "Bash(nginx -T)",
+      "Bash(systemctl stop *)",
+      "Bash(systemctl disable *)",
+      "Bash(docker exec *)",
+      "Bash(curl -si https://ntfy.srv1456553.hstgr.cloud/v1/health)",
+      "Bash(curl -sv https://ntfy.srv1456553.hstgr.cloud/v1/health)",
+      "Bash(curl -s http://ntfy.srv1456553.hstgr.cloud/v1/health)"
+    ]
+  }
+}

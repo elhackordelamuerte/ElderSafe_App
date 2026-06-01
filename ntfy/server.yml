@@ -1,0 +1,52 @@
+# Configuration Ntfy — Système d'alertes chute
+# Déployé sur srv1456553.hstgr.cloud
+
+base-url: "https://ntfy.srv1456553.hstgr.cloud"
+listen-http: ":80"
+
+# ── Authentification ──────────────────────────────────────────
+# deny-all : aucun accès anonyme, personne ne peut s'inscrire
+auth-file: "/var/lib/ntfy/user.db"
+auth-default-access: "deny-all"
+
+# Désactiver l'inscription publique
+enable-signup: false
+
+# Désactiver la réservation de topics par les users
+enable-reservations: false
+
+# ── iOS Push Notifications ────────────────────────────────────
+# Required for iOS: relays pushes to Apple APNs via ntfy.sh
+upstream-base-url: "https://ntfy.sh"
+
+# ── Cache ─────────────────────────────────────────────────────
+# Conserve les notifications 12h pour les appareils hors ligne
+cache-file: "/var/lib/ntfy/cache.db"
+cache-duration: "12h"
+
+# ── Limites (adaptées phase pilote 10 seniors) ────────────────
+# Limite par visiteur par heure (publications)
+visitor-request-limit-burst: 60
+visitor-request-limit-replenish: "10s"
+
+# Limite de taille des messages
+message-size-limit: "4096"  # 4KB largement suffisant pour alertes
+
+# ── Keepalive ─────────────────────────────────────────────────
+keepalive-interval: "45s"
+manager-interval: "1m"
+
+# ── Logs ──────────────────────────────────────────────────────
+log-level: "info"
+log-format: "json"
+
+# ── Pièces jointes (désactivées — pas nécessaire) ─────────────
+attachment-cache-dir: "/var/lib/ntfy/attachments"
+attachment-total-size-limit: "5G"
+attachment-file-size-limit: "15M"
+attachment-expiry-duration: "168h"
+
+# ── Web app (désactivée — usage API uniquement) ───────────────
+# Les aidants utilisent l'app mobile, pas le web
+web-root: "/"
+enable-login: true
