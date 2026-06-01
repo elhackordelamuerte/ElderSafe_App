@@ -1,0 +1,28 @@
+# Secrets
+.env
+
+# Ntfy données persistantes
+ntfy/user.db
+ntfy/cache.db
+ntfy/attachments/
+
+# Données personnelles pilote (RGPD)
+config/pilot_data.json
+
+# Logs de provision
+scripts/provision_log.json
+*.log
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+claude-skills

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h2 class="mb-0">Seniors</h2>
+    <small class="text-muted">
+      Ntfy :
+      {% if healthy %}
+        <span class="text-success fw-semibold">&#9679; En ligne</span>
+      {% else %}
+        <span class="text-danger fw-semibold">&#9679; Hors ligne</span>
+      {% endif %}
+      &nbsp;|&nbsp; {{ seniors|length }} senior(s)
+    </small>
+  </div>
+  <a href="/senior/add" class="btn btn-primary">+ Ajouter un senior</a>
+</div>
+
+{% if not seniors %}
+<div class="alert alert-info">Aucun senior configuré. <a href="/senior/add">Ajouter le premier.</a></div>
+{% else %}
+<div class="card shadow-sm">
+<div class="table-responsive">
+<table class="table table-hover mb-0 align-middle">
+  <thead class="table-dark">
+    <tr>
+      <th style="width:40px">#</th>
+      <th>Senior</th>
+      <th>Topic</th>
+      <th>Aidants</th>
+      <th class="text-center">Alertes rapides</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for s in seniors %}
+  <tr>
+    <td class="text-muted">{{ s.id }}</td>
+    <td>
+      <a href="/senior/{{ s.id }}" class="fw-semibold text-decoration-none">
+        {{ s.prenom }} {{ s.nom }}
+      </a><br>
+      <small class="text-muted">{{ s.adresse or '—' }}</small>
+    </td>
+    <td><span class="badge-topic">{{ s.topic }}</span></td>
+    <td>
+      <span class="badge bg-secondary">{{ s.aidants|length }}</span>
+    </td>
+    <td class="text-center">
+      <form method="post" action="/senior/{{ s.id }}/alert/test" class="d-inline">
+        <button class="btn btn-outline-secondary btn-xs" title="Envoyer notification de test">Test</button>
+      </form>
+      <form method="post" action="/senior/{{ s.id }}/alert/chute" class="d-inline"
+            onsubmit="return confirm('Envoyer une alerte CHUTE pour {{ s.prenom }} ?')">
+        <button class="btn btn-danger btn-xs" title="Simuler une alerte de chute">Chute</button>
+      </form>
+    </td>
+    <td>
+      <a href="/senior/{{ s.id }}" class="btn btn-outline-primary btn-xs">Gérer</a>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</div>
+{% endif %}
+{% endblock %}

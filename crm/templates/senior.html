@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- En-tête -->
+<div class="d-flex align-items-center gap-2 mb-3">
+  <a href="/" class="btn btn-sm btn-outline-secondary">&larr;</a>
+  <h2 class="mb-0">{{ senior.prenom }} {{ senior.nom }}</h2>
+  <span class="badge-topic ms-1">{{ senior.topic }}</span>
+</div>
+
+<div class="row g-3 mb-4">
+  <!-- Infos -->
+  <div class="col-md-6">
+    <div class="card h-100 shadow-sm">
+      <div class="card-header fw-semibold bg-light">Informations senior</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Adresse</dt>
+          <dd class="col-sm-8">{{ senior.adresse or '—' }}</dd>
+          <dt class="col-sm-4">Capteur</dt>
+          <dd class="col-sm-8"><code>{{ senior.device_id }}</code></dd>
+          <dt class="col-sm-4">Topic Ntfy</dt>
+          <dd class="col-sm-8"><code>{{ senior.topic }}</code></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="col-md-6">
+    <div class="card h-100 shadow-sm">
+      <div class="card-header fw-semibold bg-light">Actions</div>
+      <div class="card-body d-flex flex-column gap-2">
+        <form method="post" action="/senior/{{ senior.id }}/provision">
+          <button class="btn btn-outline-primary w-100">
+            &#9881; Provisionner tous les aidants
+          </button>
+        </form>
+        <div class="d-flex gap-2">
+          <form method="post" action="/senior/{{ senior.id }}/alert/test" class="flex-fill">
+            <button class="btn btn-outline-secondary w-100">&#128276; Alerte test</button>
+          </form>
+          <form method="post" action="/senior/{{ senior.id }}/alert/chute" class="flex-fill"
+                onsubmit="return confirm('Envoyer une vraie alerte CHUTE pour {{ senior.prenom }} ?')">
+            <button class="btn btn-danger w-100">&#128680; Alerte chute</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Liste aidants -->
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h4 class="mb-0">Aidants <span class="badge bg-secondary">{{ senior.aidants|length }}</span></h4>
+  <a href="/senior/{{ senior.id }}/aidant/add" class="btn btn-sm btn-primary">+ Ajouter un aidant</a>
+</div>
+
+{% if not senior.aidants %}
+<div class="alert alert-warning">Aucun aidant configuré pour ce senior.</div>
+{% else %}
+<div class="card shadow-sm">
+<div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+  <thead class="table-light">
+    <tr>
+      <th>Nom</th>
+      <th>Email (identifiant Ntfy)</th>
+      <th>Telephone</th>
+      <th>Relation</th>
+      <th class="text-center">Mot de passe</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for a in senior.aidants %}
+  <tr>
+    <td class="fw-semibold">{{ a.prenom }} {{ a.nom }}</td>
+    <td><code>{{ a.email }}</code></td>
+    <td>{{ a.telephone or '—' }}</td>
+    <td>
+      <span class="badge bg-light text-dark border">{{ a.relation or '—' }}</span>
+    </td>
+    <td class="text-center">
+      <form method="post" action="/aidant/reset-password"
+            onsubmit="return confirm('Réinitialiser le mot de passe de {{ a.email }} ?')">
+        <input type="hidden" name="email" value="{{ a.email }}">
+        <input type="hidden" name="senior_id" value="{{ senior.id }}">
+        <button class="btn btn-sm btn-outline-warning">Réinitialiser</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</div>
+{% endif %}
+{% endblock %}

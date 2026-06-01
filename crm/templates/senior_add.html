@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/" class="btn btn-sm btn-outline-secondary mb-3">&larr; Retour</a>
+<h2 class="mb-3">Ajouter un senior</h2>
+
+<div class="card shadow-sm" style="max-width:580px">
+  <div class="card-body">
+    <p class="text-muted small">Le topic Ntfy sera généré automatiquement : <code>alerte-{prenom}-{id}</code></p>
+    <form method="post">
+      <div class="row g-3">
+        <div class="col-md-6 mb-2">
+          <label class="form-label fw-semibold">Prénom *</label>
+          <input type="text" name="prenom" class="form-control" required autofocus placeholder="Roger">
+        </div>
+        <div class="col-md-6 mb-2">
+          <label class="form-label fw-semibold">Nom *</label>
+          <input type="text" name="nom" class="form-control" required placeholder="Dupont">
+        </div>
+        <div class="col-12 mb-2">
+          <label class="form-label fw-semibold">Adresse</label>
+          <input type="text" name="adresse" class="form-control" placeholder="12 rue des Lilas, Paris 75011">
+        </div>
+        <div class="col-12 mb-3">
+          <label class="form-label fw-semibold">ID capteur</label>
+          <input type="text" name="device_id" class="form-control" placeholder="sensor-011">
+          <div class="form-text">Identifiant du Raspberry Pi / capteur de chute.</div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Créer le senior</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

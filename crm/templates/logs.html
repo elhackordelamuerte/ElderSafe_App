@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Logs de provisionnement</h2>
+
+{% if not entries %}
+<div class="alert alert-secondary">Aucun log disponible.</div>
+{% else %}
+<p class="text-muted small">{{ entries|length }} entrée(s) — les plus récentes en premier.</p>
+<div class="card shadow-sm">
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle mb-0" style="font-size:.9em">
+  <thead class="table-dark">
+    <tr>
+      <th>Date</th>
+      <th>Email</th>
+      <th>Topics</th>
+      <th class="text-center">Compte</th>
+      <th class="text-center">Permissions</th>
+      <th class="text-center">Mail</th>
+      <th>Erreurs</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for e in entries %}
+  <tr class="{{ 'table-danger' if e.errors else '' }}">
+    <td class="text-nowrap">{{ e.timestamp[:19].replace('T',' ') }}</td>
+    <td>{{ e.email }}</td>
+    <td>
+      {% for t in e.topics %}
+      <span class="badge-topic">{{ t }}</span>
+      {% endfor %}
+    </td>
+    <td class="text-center">
+      {% if e.created %}
+        <span class="badge bg-success">Créé</span>
+      {% else %}
+        <span class="badge bg-secondary">MàJ</span>
+      {% endif %}
+    </td>
+    <td class="text-center">
+      {% if e.permissions %}
+        <span class="text-success">&#10003;</span>
+      {% else %}
+        <span class="text-danger">&#10007;</span>
+      {% endif %}
+    </td>
+    <td class="text-center">
+      {% if e.mail_sent %}
+        <span class="text-success">&#10003;</span>
+      {% else %}
+        <span class="text-muted">&#10007;</span>
+      {% endif %}
+    </td>
+    <td class="text-danger small">{{ e.errors | join(', ') or '' }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</div>
+{% endif %}
+{% endblock %}
