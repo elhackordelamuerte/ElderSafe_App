@@ -76,7 +76,7 @@ ThemeData buildTheme() {
       fillColor: kWhite,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: kWhite,
       elevation: 3,
       shadowColor: kPrimary.withOpacity(0.1),

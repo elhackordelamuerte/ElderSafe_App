@@ -34,17 +34,26 @@ class NtfyService {
     _password = password;
     _topics = topics;
 
-    // Récupérer et enregistrer le FCM token
-    _fcmToken = await FirebaseMessaging.instance.getToken();
-    if (_fcmToken != null) {
-      await _registerFcmToken(_fcmToken!);
+    // Récupérer et enregistrer le FCM token de façon sécurisée (non bloquante)
+    try {
+      _fcmToken = await FirebaseMessaging.instance
+          .getToken()
+          .timeout(const Duration(seconds: 4));
+      if (_fcmToken != null) {
+        await _registerFcmToken(_fcmToken!);
+      }
+    } catch (e) {
+      // Échec silencieux si Firebase n'est pas dispo (ex: clés fictives sur simulateur)
+      print("FCM token non disponible : $e");
     }
 
-    // Renouvellement automatique du token FCM
-    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
-      _fcmToken = newToken;
-      await _registerFcmToken(newToken);
-    });
+    // Renouvellement automatique du token FCM (sécurisé)
+    try {
+      FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
+        _fcmToken = newToken;
+        await _registerFcmToken(newToken);
+      });
+    } catch (_) {}
 
     // Lancer la connexion SSE
     _connectSse();
@@ -78,7 +87,7 @@ class NtfyService {
     }
   }
 
-  // Récupère les topics accessibles depuis l'API ntfy (/v1/account/access)
+  // Récupère les topics accessibles depuis l'API ntfy (/v1/account)
   Future<List<String>> fetchTopics({
     required String ntfyUrl,
     required String username,
@@ -87,19 +96,25 @@ class NtfyService {
     try {
       final response = await http
           .get(
-            Uri.parse('$ntfyUrl/v1/account/access'),
+            Uri.parse('$ntfyUrl/v1/account'),
             headers: {'Authorization': _buildBasicAuth(username, password)},
           )
           .timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
-        final grants = (data['grants'] as List?) ?? [];
-        return grants
-            .where((g) => g['allow_read'] == true)
+        // ntfy v2 uses 'access', older versions may use 'grants'
+        final access = (data['access'] as List?) ?? (data['grants'] as List?) ?? [];
+        final topics = access
+            .where((g) {
+              if (g is! Map) return false;
+              final perm = (g['permission'] as String?) ?? '';
+              return perm.contains('read') || perm == 'ro' || perm == 'rw';
+            })
             .map((g) => g['topic'] as String)
             .where((t) => t.startsWith('alerte-'))
             .toList();
+        return topics;
       }
     } catch (_) {}
     return [];

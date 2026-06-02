@@ -17,34 +17,44 @@ import 'services/ntfy_service.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
-  // Handler pour les messages FCM reçus app FERMÉE / BACKGROUND
-  FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
-
-  // Initialiser les notifications locales (foreground)
-  await initLocalNotifications();
-
-  // Afficher les notifications FCM en foreground
-  setupForegroundNotifications();
-
-  // Demander la permission iOS
-  await FirebaseMessaging.instance.requestPermission(
-    alert: true,
-    badge: true,
-    sound: true,
-    criticalAlert: true,
-  );
-
-  // iOS — afficher la notification même si l'app est en foreground
-  await FirebaseMessaging.instance
-      .setForegroundNotificationPresentationOptions(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
-
+  // Démarrer l'application immédiatement pour éviter les écrans noirs
   runApp(const AlertesApp());
+
+  // Initialiser Firebase et les notifications en arrière-plan
+  _initFirebaseAndNotifications();
+}
+
+Future<void> _initFirebaseAndNotifications() async {
+  try {
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+    // Handler pour les messages FCM reçus app FERMÉE / BACKGROUND
+    FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
+
+    // Initialiser les notifications locales (foreground)
+    await initLocalNotifications();
+
+    // Afficher les notifications FCM en foreground
+    setupForegroundNotifications();
+
+    // Demander la permission iOS avec un timeout raisonnable
+    await FirebaseMessaging.instance.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+      criticalAlert: true,
+    ).timeout(const Duration(seconds: 3));
+
+    // iOS — afficher la notification même si l'app est en foreground
+    await FirebaseMessaging.instance
+        .setForegroundNotificationPresentationOptions(
+      alert: true,
+      badge: true,
+      sound: true,
+    ).timeout(const Duration(seconds: 2));
+  } catch (e) {
+    debugPrint("Erreur initialisation Firebase/Notifications : $e");
+  }
 }
 
 class AlertesApp extends StatelessWidget {
@@ -58,6 +68,7 @@ class AlertesApp extends StatelessWidget {
         backendService: BackendService(),
         storage: const FlutterSecureStorage(
           aOptions: AndroidOptions(encryptedSharedPreferences: true),
+          iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
         ),
       ),
       child: MaterialApp(
@@ -88,12 +99,13 @@ class _AppRouterState extends State<_AppRouter> {
 
   Future<void> _bootstrap() async {
     final provider = context.read<AlertesProvider>();
-    final has = await provider.hasCredentials();
-
-    if (has) {
-      await provider.initialize();
+    bool has = false;
+    try {
+      has = await provider.hasCredentials().timeout(const Duration(seconds: 5));
+      if (has) await provider.initialize();
+    } catch (_) {
+      // keychain timeout on simulator — treat as no credentials
     }
-
     if (mounted) setState(() => _hasCredentials = has);
   }
 

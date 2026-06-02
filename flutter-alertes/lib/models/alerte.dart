@@ -64,15 +64,15 @@ class AlerteChute {
 
     final (seniorId, seniorPrenom) = _parseTopic(topic);
 
-    final isPec = title.toLowerCase().contains('prise en charge') ||
-        title.toLowerCase().contains('pec') ||
-        title.toLowerCase().contains('s\'occupe');
+    final isPec = title.toLowerCase().contains("prise en charge") ||
+        title.toLowerCase().contains("pec") ||
+        title.toLowerCase().contains("s'occupe");
 
     String? pecPar;
     if (isPec) {
       // Le message de PEC contient le nom de l'aidant
       // Format : "Marie Dupont s'occupe de Roger. Aucune action requise."
-      final match = RegExp(r'^(.+?) s\'occupe').firstMatch(message);
+      final match = RegExp(r"^(.+?) s'occupe").firstMatch(message);
       pecPar = match?.group(1);
     }
 

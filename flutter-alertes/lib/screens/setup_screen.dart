@@ -19,6 +19,7 @@ class _SetupScreenState extends State<SetupScreen> {
   final _passwordCtrl = TextEditingController();
   final _prenomCtrl = TextEditingController();
   final _nomCtrl = TextEditingController();
+  final _topicsCtrl = TextEditingController();
 
   bool _obscurePassword = true;
   bool _isLoading = false;
@@ -33,6 +34,7 @@ class _SetupScreenState extends State<SetupScreen> {
     _passwordCtrl.dispose();
     _prenomCtrl.dispose();
     _nomCtrl.dispose();
+    _topicsCtrl.dispose();
     super.dispose();
   }
 
@@ -61,12 +63,22 @@ class _SetupScreenState extends State<SetupScreen> {
       return;
     }
 
-    // 2. Récupérer les topics autorisés
-    final topics = await ntfyService.fetchTopics(
-      ntfyUrl: _ntfyUrl,
-      username: _usernameCtrl.text.trim(),
-      password: _passwordCtrl.text,
-    );
+    // 2. Récupérer les topics (manuel ou auto-découverte)
+    List<String> topics;
+    final manualTopics = _topicsCtrl.text.trim();
+    if (manualTopics.isNotEmpty) {
+      topics = manualTopics
+          .split(',')
+          .map((t) => t.trim())
+          .where((t) => t.isNotEmpty)
+          .toList();
+    } else {
+      topics = await ntfyService.fetchTopics(
+        ntfyUrl: _ntfyUrl,
+        username: _usernameCtrl.text.trim(),
+        password: _passwordCtrl.text,
+      );
+    }
 
     if (!mounted) return;
 
@@ -74,7 +86,7 @@ class _SetupScreenState extends State<SetupScreen> {
       setState(() {
         _isLoading = false;
         _errorMessage =
-            'Aucun topic assigné à ce compte. Contactez votre technicien.';
+            'Aucun topic trouvé. Saisissez le topic manuellement.';
       });
       return;
     }
@@ -273,6 +285,20 @@ class _SetupScreenState extends State<SetupScreen> {
             ),
             validator: (v) =>
                 (v == null || v.isEmpty) ? 'Requis' : null,
+          ),
+          const SizedBox(height: 14),
+
+          // Topics (optionnel — auto-détection si vide)
+          TextFormField(
+            controller: _topicsCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Topic(s) ntfy (optionnel)',
+              prefixIcon: Icon(Icons.tag),
+              hintText: 'ex: alerte-roger-1',
+              helperText: 'Laissez vide pour auto-détection',
+            ),
+            autocorrect: false,
+            keyboardType: TextInputType.text,
           ),
         ],
       ),
